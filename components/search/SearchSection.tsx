@@ -1,0 +1,9 @@
+import React, { useState } from 'react';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import Colors from '@/constants/colors';
+export default function SearchSection({ title, subtitle, icon: Icon, children, initiallyOpen = false, large = false }: { title: string; subtitle?: string; icon: React.ComponentType<{ size?: number; color?: string }>; children: React.ReactNode; initiallyOpen?: boolean; large?: boolean }) {
+  const [open, setOpen] = useState(initiallyOpen);
+  return <View style={[styles.card, large && styles.large]}><Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={title} onPress={() => setOpen(!open)} style={styles.heading}><View style={styles.icon}><Icon size={21} color={title === 'Condition' ? Colors.accentLight : Colors.textSecondary} /></View><View style={{ flex: 1 }}><Text style={[styles.title, large && { fontSize: 22 }]}>{title}</Text>{!open && subtitle ? <Text numberOfLines={2} style={styles.subtitle}>{subtitle}</Text> : null}</View>{open ? <ChevronUp size={18} color={Colors.textMuted} /> : <ChevronDown size={18} color={Colors.textMuted} />}</Pressable>{open && <View style={[styles.body, large && { paddingHorizontal: 12 }]}>{children}</View>}</View>;
+}
+const styles = StyleSheet.create({ card: { backgroundColor: Colors.surface, borderRadius: 12, marginBottom: 18, padding: 13 }, large: { backgroundColor: Colors.background, padding: 12, paddingBottom: 26 }, heading: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }, icon: { width: 40, height: 40, borderRadius: 6, backgroundColor: '#131317', justifyContent: 'center', alignItems: 'center' }, title: { color: Colors.text, fontSize: 16, fontWeight: '700' }, subtitle: { color: Colors.textSecondary, fontSize: 12, lineHeight: 19, marginTop: 4 }, body: { paddingTop: 20, gap: 12 } });

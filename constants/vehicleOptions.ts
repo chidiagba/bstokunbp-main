@@ -1,0 +1,230 @@
+import globalCatalog from './globalVehicleCatalog.json';
+
+export const MERCEDES_BENZ_MODELS = [
+  'A-Class',
+  'B-Class',
+  'C-Class',
+  'CLA',
+  'CLS',
+  'E-Class',
+  'EQC',
+  'EQE',
+  'EQS',
+  'G-Class',
+  'GLA',
+  'GLB',
+  'GLC',
+  'GLE',
+  'GLK',
+  'GLS',
+  'M-Class',
+  'ML250',
+  'ML300',
+  'ML320',
+  'ML350',
+  'ML400',
+  'ML500',
+  'ML550',
+  'ML63 AMG',
+  'S-Class',
+  'SL',
+  'SLC',
+  'SLK',
+  'SLR',
+  'SLS',
+  'Sprinter',
+  'V-Class',
+] as const;
+
+export const VEHICLE_FEATURES = [
+  { key: 'airCondition', label: 'Air Conditioning' },
+  { key: 'airSuspension', label: 'Air Suspension' },
+  { key: 'airbags', label: 'Airbags' },
+  { key: 'panoramicRoof', label: 'Panoramic Roof' },
+  { key: 'sunroof', label: 'Sunroof' },
+  { key: 'moonroof', label: 'Moonroof' },
+  { key: 'leatherSeats', label: 'Leather Seats' },
+  { key: 'heatedSeats', label: 'Heated Seats' },
+  { key: 'ventilatedSeats', label: 'Ventilated Seats' },
+  { key: 'powerSeats', label: 'Power Seats' },
+  { key: 'memorySeats', label: 'Memory Seats' },
+  { key: 'keylessEntry', label: 'Keyless Entry' },
+  { key: 'remoteStart', label: 'Remote Start' },
+  { key: 'navigationSystem', label: 'Navigation System' },
+  { key: 'bluetooth', label: 'Bluetooth' },
+  { key: 'appleCarPlay', label: 'Apple CarPlay' },
+  { key: 'androidAuto', label: 'Android Auto' },
+  { key: 'touchscreenDisplay', label: 'Touchscreen Display' },
+  { key: 'reverseCamera', label: 'Reverse Camera' },
+  { key: 'camera360', label: '360 Camera' },
+  { key: 'parkingSensors', label: 'Parking Sensors' },
+  { key: 'blindSpotMonitor', label: 'Blind Spot Monitor' },
+  { key: 'laneDepartureWarning', label: 'Lane Departure Warning' },
+  { key: 'laneKeepAssist', label: 'Lane Keep Assist' },
+  { key: 'adaptiveCruiseControl', label: 'Adaptive Cruise Control' },
+  { key: 'cruiseControl', label: 'Cruise Control' },
+  { key: 'collisionWarning', label: 'Collision Warning' },
+  { key: 'automaticEmergencyBraking', label: 'Automatic Emergency Braking' },
+  { key: 'abs', label: 'ABS' },
+  { key: 'tractionControl', label: 'Traction Control' },
+  { key: 'stabilityControl', label: 'Stability Control' },
+  { key: 'alloyWheels', label: 'Alloy Wheels' },
+  { key: 'powerWindows', label: 'Power Windows' },
+  { key: 'powerMirrors', label: 'Power Mirrors' },
+  { key: 'foldingMirrors', label: 'Folding Mirrors' },
+  { key: 'ledHeadlights', label: 'LED Headlights' },
+  { key: 'xenonHeadlights', label: 'Xenon Headlights' },
+  { key: 'fogLights', label: 'Fog Lights' },
+  { key: 'automaticHeadlights', label: 'Automatic Headlights' },
+  { key: 'rainSensingWipers', label: 'Rain-Sensing Wipers' },
+  { key: 'premiumSoundSystem', label: 'Premium Sound System' },
+  { key: 'usbPort', label: 'USB Port' },
+  { key: 'wirelessCharging', label: 'Wireless Charging' },
+  { key: 'thirdRowSeats', label: 'Third Row Seats' },
+  { key: 'roofRails', label: 'Roof Rails' },
+  { key: 'towPackage', label: 'Tow Package' },
+] as const;
+
+export type VehicleFeatureKey = (typeof VEHICLE_FEATURES)[number]['key'];
+export type VehicleFeatureState = Record<VehicleFeatureKey, boolean>;
+
+export const defaultVehicleFeatures = (): VehicleFeatureState =>
+  Object.fromEntries(
+    VEHICLE_FEATURES.map(({ key }) => [key, key === 'airCondition' || key === 'airbags'])
+  ) as VehicleFeatureState;
+
+const EXISTING_BRAND_MODELS: Record<string, string[]> = {
+  // American Brands
+  Acura: ['ILX', 'MDX', 'RDX', 'TLX', 'NSX', 'RLX'],
+  Cadillac: ['CT4', 'CT5', 'CT6', 'Escalade', 'Lyriq', 'XT4', 'XT5', 'XT6'],
+  Chevrolet: ['Blazer', 'Colorado', 'Corvette', 'Cruze', 'Equinox', 'Impala', 'Malibu', 'Silverado', 'Spark', 'Suburban', 'Tahoe', 'Traverse', 'Trax', 'Volt'],
+  Chrysler: ['300', '300C', 'Pacifica', 'Aspen'],
+  Dodge: ['Charger', 'Durango', 'Journey', 'Challenger', 'Grand Caravan'],
+  Ford: ['Bronco', 'Bronco Sport', 'Edge', 'Escape', 'Expedition', 'Explorer', 'F-150', 'Fiesta', 'Focus', 'Fusion', 'Mustang', 'Mustang Mach-E', 'Ranger', 'Super Duty', 'Taurus', 'Thunderbird'],
+  GMC: ['Acadia', 'Canyon', 'Envoy', 'Hummer EV', 'Savana', 'Sierra', 'Terrain', 'Yukon'],
+  Jeep: ['Cherokee', 'Compass', 'Gladiator', 'Grand Cherokee', 'Grand Wagoneer', 'Renegade', 'Wrangler'],
+  Lincoln: ['Aviator', 'Corsair', 'nautilus', 'Navigator', 'Continental', 'MKC', 'MKT'],
+  Tesla: ['Model 3', 'Model S', 'Model X', 'Model Y', 'Cybertruck', 'Semi'],
+
+  // European Brands
+  'Alfa Romeo': ['Giulia', 'Stelvio', 'Tonale', '156', '147', 'Mito', '4C'],
+  'Aston Martin': ['DB11', 'DBX', 'DBS', 'Rapide', 'Vanquish', 'Vantage'],
+  Audi: ['A1', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'E-Tron', 'Q2', 'Q3', 'Q4', 'Q5', 'Q7', 'Q8', 'RS Models', 'S Models', 'TT', 'R8'],
+  Bentley: ['Bentayga', 'Continental', 'Flying Spur', 'Mulsanne'],
+  BMW: ['1 Series', '2 Series', '3 Series', '4 Series', '5 Series', '6 Series', '7 Series', '8 Series', 'i3', 'i4', 'i7', 'i8', 'iX', 'M Series', 'X1', 'X2', 'X3', 'X4', 'X5', 'X6', 'X7', 'Z4'],
+  Bugatti: ['Bolide', 'Chiron', 'Divo', 'Veyron'],
+  Citroen: ['Berlingo', 'C1', 'C3', 'C4', 'C5', 'C6', 'CX', 'Xantia'],
+  Fiat: ['124 Spider', '500', '500X', 'Doblo', 'Panda', 'Punto', 'Tipo'],
+  Gumpert: ['Apollo'],
+  Jaguar: ['E-PACE', 'F-PACE', 'F-TYPE', 'XE', 'XF', 'XJ', 'XK'],
+  Lamborghini: ['Aventador', 'Aurus', 'Diablo', 'Huracan', 'Murcielago', 'Reventon', 'Sesto Elemento', 'Urus'],
+  Lancia: ['Lybra', 'Thesis', 'Ypsilon', 'Delta'],
+  'Land Rover': ['Defender', 'Discovery', 'Discovery Sport', 'Discovery 5', 'Freelander', 'Range Rover', 'Range Rover Evoque', 'Range Rover Sport', 'Range Rover Velar', 'Range Rover Velar P400', 'Series I', 'Series II', 'Series III'],
+  Lotus: ['Elise', 'Evora', 'Exige'],
+  Maserati: ['Alfieri', 'Ghibli', 'Levante', 'Mc20', 'Quattroporte'],
+  Maybach: ['Maybach 57', 'Maybach 62', 'GLS 600'],
+  McLaren: ['540C', '570GT', '570S', '600LT', '650S', '675LT', 'P1', 'Senna', 'Speedtail'],
+  'Mercedes-Benz': [...MERCEDES_BENZ_MODELS],
+  Mini: ['Clubman', 'Cooper', 'Countryman', 'Paceman'],
+  Opel: ['Astra', 'Corsa', 'Grandland', 'Insignia', 'Vectra', 'Zafira'],
+  Peugeot: ['108', '208', '308', '3008', '5008', '508', '607', '806'],
+  Porsche: ['911', '918', 'Boxster', 'Carrera', 'Cayenne', 'Macan', 'Panamera', 'Spyder', 'Taycan'],
+  Renault: ['Captur', 'Clio', 'Espace', 'Laguna', 'Megane', 'Scenic', 'Talisman', 'Twingo', 'Zoe'],
+  'Rolls-Royce': ['Cullinan', 'Dawn', 'Ghost', 'Phantom', 'Wraith'],
+  Seat: ['Arona', 'Ateca', 'Cordoba', 'Ibiza', 'Tarraco', 'Toledo'],
+  Skoda: ['Citigo', 'Fabia', 'Kodiaq', 'Octavia', 'Roomster', 'Superb', 'Yeti'],
+  Smart: ['Forfour', 'Fortwo'],
+  Vauxhall: ['Astra', 'Corsa', 'Grandland', 'Insignia', 'Vectra'],
+  Volkswagen: ['Amarok', 'Beetle', 'Caddy', 'Eos', 'Golf', 'ID.4', 'ID.5', 'Jetta', 'Passat', 'Polo', 'Scirocco', 'Tiguan', 'Touareg', 'Transporter'],
+  Volvo: ['C30', 'C70', 'S40', 'S60', 'S80', 'S90', 'V40', 'V60', 'V70', 'V90', 'XC40', 'XC60', 'XC70', 'XC90'],
+
+  // Japanese Brands
+  Daihatsu: ['Altis', 'Boon', 'Charade', 'Copen', 'Hijet', 'Mira', 'Move', 'Rocky', 'Sirion', 'Terios'],
+  Honda: ['Accord', 'Acura', 'Civic', 'City', 'CR-V', 'CR-Z', 'Fit', 'Freed', 'Grace', 'Insight', 'Jet', 'Odyssey', 'Pilot', 'Ridgeline', 'Stream'],
+  Infiniti: ['EX', 'FX', 'G', 'JX', 'M', 'Q30', 'Q50', 'Q60', 'Q70', 'QX30', 'QX50', 'QX56', 'QX60', 'QX80'],
+  Isuzu: ['Ascender', 'D-Max', 'Faster', 'Gemini', 'I-Mark', 'I-Suzu Truck', 'MU-X', 'Trooper', 'Vehicross'],
+  Lexus: ['CT 200h', 'ES 250', 'ES 350', 'GS 300', 'GS 350', 'GX 460', 'IS 250', 'IS 350', 'LS 460', 'LS 600h', 'LX 470', 'LX 570', 'RX 300', 'RX 350', 'RX 450h', 'SC 430', 'UX'],
+  Mazda: ['2', '3', '5', '6', 'CX-3', 'CX-30', 'CX-5', 'CX-7', 'CX-8', 'CX-9', 'Mazda2', 'Mazda3', 'Mazda6', 'MX-5', 'Premacy', 'RX-7'],
+  Mitsubishi: ['ASX', 'Carisma', 'Colt', 'Delica', 'EVO', 'Galant', 'Grandis', 'i-MiEV', 'Lancer', 'Mirage', 'Montero', 'Montero Sport', 'Outlander', 'Outlander PHEV', 'Pajero', 'Triton'],
+  Nissan: ['Almera', 'Altima', 'Ariya', 'Cedric', 'Cima', 'Datsun', 'Elf', 'Escape', 'Fuga', 'Frontier', 'Gloria', 'GTR', 'Kicks', 'Laurel', 'Leaf', 'Leopard', 'Maxima', 'Murano', 'Navara', 'NV200', 'NV350', 'Patrol', 'Pathfinder', 'President', 'Pulsar', 'Qashqai', 'Rogue', 'Samurai', 'Sentra', 'Serena', 'Silvia', 'Skyline', 'Sunny', 'Teana', 'Terano', 'Tiida', 'Titan', 'Tsuru', 'Versa', 'X-Trail', 'Z', 'Xterra'],
+  Subaru: ['Ascent', 'BRZ', 'Crosstrek', 'Domingo', 'Forester', 'Impreza', 'Justy', 'Legacy', 'Loyale', 'Outback', 'Rex', 'Sambar', 'Solterra', 'Stella', 'SVX', 'Tribeca', 'Vivio', 'WRX'],
+  Suzuki: ['Aerio', 'Alto', 'Baleno', 'Carry', 'Celerio', 'Cultus', 'Ertiga', 'Escudo', 'Esteem', 'Estilo', 'Gisuara', 'Grand Vitara', 'Ignis', 'Jimny', 'Kizashi', 'Liana', 'Maruti', 'Samurai', 'Splash', 'Swift', 'SX4', 'Vitara', 'Wagon R', 'X-90'],
+  Toyota: ['4Runner', '86', 'Avalon', 'Avanza', 'Aygo', 'C-HR', 'Camry', 'Carina', 'Celica', 'Chaser', 'Corolla', 'Corona', 'Cresta', 'Cressida', 'Echo', 'Fj Cruiser', 'Fortuner', 'Glanza', 'Grand Hiace', 'Harrier', 'Highlander', 'Hilux', 'Innova', 'iQ', 'Land Cruiser', 'Mark II', 'Mark X', 'Mirai', 'MR2', 'Matrix', 'Paseo', 'Prius', 'Raum', 'RAV4', 'Rumion', 'Rush', 'Sequoia', 'Sienta', 'Solara', 'Supra', 'Tacoma', 'Tercel', 'Tundra', 'Velfire', 'Venza', 'Vios', 'Vistacrui', 'Vitz', 'Wigo', 'Wish', 'Yaris'],
+
+  // Korean Brands
+  Daewoo: ['Cielo', 'Damas', 'Espero', 'Gentra', 'Kalos', 'Lacetti', 'Lanos', 'Leganza', 'Matiz', 'Nexia', 'Nubira', 'Sens', 'Tacuma', 'Tico'],
+  Genesis: ['EQ900', 'G70', 'G80', 'G90', 'GV60', 'GV70', 'GV80', 'Coupe'],
+  Hyundai: ['Avante', 'Accent', 'Atos', 'Coupe', 'Elantra', 'Entourage', 'Equus', 'Excel', 'Getz', 'Grandeur', 'H-100', 'H-200', 'H350', 'Hauler', 'I30', 'I35', 'Ioniq', 'IX20', 'IX35', 'IX55', 'Kona', 'Lantra', 'Matrix', 'Pony', 'Santa Fe', 'Scoupe', 'Sonata', 'Tiburon', 'Trajet', 'Tucson', 'Tuscon', 'Veloster', 'Venue', 'Veracruz', 'Verna', 'Vortex', 'XG'],
+  Kia: ['Besta', 'Borrego', 'Cadenza', 'Carens', 'Carnival', "Cee'd", 'Cerato', 'Clarus', 'Concord', 'Elan', 'EV6', 'Forte', 'Fortuor', 'K2700', 'K3', 'K5', 'K7', 'K9', 'Karens', 'Magentis', 'Mentor', 'Niro', 'Opirus', 'Optima', 'Optima Hybrid', 'Orpheus', 'Picanto', 'Pregio', 'Pride', 'Rio', 'Rondo', 'Sedona', 'Seltos', 'Sephia', 'Smarato', 'Sorento', 'Spectra', 'Sportage', 'Stinger', 'Telluride', 'Venga'],
+  Ssangyong: ['Actyon', 'Actyon Sports', 'Chairman', 'Corando', 'Istana', 'Kyron', 'Musso', 'Rodius', 'Stavic', 'Tivoli', 'Turismo', 'XLV'],
+
+  // Chinese Brands
+  BYD: ['E5', 'Atto 3', 'Ben', 'Denza', 'EV3', 'F0', 'G3', 'G5', 'G7', 'Qin', 'Song', 'Tang', 'Yuan Plus', 'Zoom'],
+  Chery: ['A1', 'A2', 'A3', 'A5', 'Arrizo', 'Bonus', 'Eastar', 'Fengyun', 'QQ', 'Qq3', 'Qq6', 'Tiggo', 'Tiggo3', 'Tiggo5', 'Tiggo8', 'Very'],
+  DFSK: ['Fengxing', 'Mini', 'Super Carry', 'Syrena'],
+  FAW: ['B30', 'B50', 'B70', 'Besturn', 'Jinn', 'Red Flag'],
+  Geely: ['Amor', 'Atlas', 'Boy', 'Ec7', 'Emgrand', 'Emgrand Ec7', 'Emgrand Ev', 'Emgrand Gs', 'Gc2', 'Gc9', 'Geometry', 'Gleagle', 'Golf', 'King Kong', 'Leopaard', 'Merapah', 'Mk', 'Mojiaro', 'Phoenix', 'Panda', 'Rar', 'Sw7', 'Sx7', 'Yue Bao', 'Ziyoujia'],
+  'Great Wall': ['Cevrolet', 'Great Wall', 'Hover', 'Jolion', 'M1', 'M2', 'M4', 'M6', 'Ora', 'Tank', 'Wey'],
+  Haima: ['3', '6', '8', 'Frv', 'S5', 'S7', 'Sx7', 'Sx8'],
+  Leeco: ['LeEco'],
+  'Li Auto': ['Li ONE', 'Li Max'],
+  JAC: ['J2', 'J3', 'J4', 'J5', 'J6', 'Refine', 'S2', 'S3', 'S5', 'Sunray', 'Ute'],
+  JMEV: ['Jmev'],
+  NIO: ['EC6', 'EP9', 'ES6', 'ES8', 'ET5', 'ET7'],
+  Rennaisance: ['Suez'],
+  SAIC: ['Mg', 'Morris Garages', 'Roewe'],
+  Shuanghuan: ['Sceo', 'Sco'],
+  Soueast: ['V3', 'V5', 'V6', 'V7', 'Dx3', 'Dx5', 'Dx7'],
+  Xiaopeng: ['G3', 'P7', 'P8', 'P9'],
+
+  // Indian Brands
+  Bajaj: ['Auto Rickshaw'],
+  Force: ['Force One', 'Gurkha'],
+  Hindustan: ['Ambassador', 'Contessa'],
+  Mahindra: ['Alturas G4', 'Bolero', 'Bolero Neoplus', 'Cjd', 'Comvt', 'Considerer', 'Duro', 'Getaway', 'Getway', 'Xylo', 'Quanto', 'Reva', 'Scorpio', 'Scorpio Pik Up', 'Thar', 'Tt', 'Tuv 300', 'Xuv 100', 'Xuv 300', 'Xuv 300 Ev', 'Xuv 400 Ev', 'Xuv 500', 'Xuv 700', 'Xuv 800', 'Xylo'],
+  Maruti: ['800', 'A Star', 'Astar', 'Alto', 'Alto K10', 'Baleno', 'Brezza', 'Celerio', 'Ciaz', 'Dzire', 'Esteem', 'Eeco', 'Ertiga', 'Gypsy', 'Ignis', 'Omni', 'Ritz', 'S Cross', 'Stingray', 'Swift', 'Sx4', 'Uts', 'Versa', 'Vitara', 'Wagon R', 'Wagonr', 'Zen'],
+  Tata: ['Altroz', 'Aria', 'Bolt', 'Clinic', 'Connections', 'Docomo', 'Daewoo Matiz', 'Esteem', 'Eurozwagen', 'Fiat Palio', 'Fiat Punto', 'Fiat Uno', 'Hexa', 'Indica', 'Indigo', 'Indigo Cs', 'Indigo Marina', 'Indigo Ps', 'Indigo Wr V', 'Indigo Xeta', 'Indigo2', 'Jaguar', 'Jolion', 'Manza', 'Mobius', 'Nexon', 'Nexon Ev', 'Nexon Ev Max', 'Nexon Fcv', 'Nexon Fcv Max', 'Nexon Fcv Plus', 'Nexon Gev', 'Nexon Gev Plus', 'Nexon Prime', 'Oopali', 'Prima', 'Raize', 'Sirius', 'Suez', 'Suez Plus', 'Suez Plus Dualog', 'Suez Plus Ev', 'Suez Plus Fcv', 'Suez Plus Gev', 'Suez Plus Hybrid', 'Suez Hybrid', 'Sumo', 'Sumo Gold', 'Sumo Gold Pik Up', 'Sumo Grande', 'Sumo Pik Up', 'Sumo Spacio', 'Sumo Victa', 'Supremo', 'Tiago', 'Tiago Ev', 'Tiago Ev Plus', 'Tiago Fcv', 'Tiago Fcv Plus', 'Tiago Gev', 'Tiago Gev Plus', 'Tiago Hybrid', 'Tiago Nrg', 'Tiago Nrg Plus', 'Tiago Plus', 'Tiago X', 'Tigor', 'Tigor Ev', 'Tigor Ev Plus', 'Tigor Fcv', 'Tigor Fcv Plus', 'Tigor Gev', 'Tigor Gev Plus', 'Tigor Hybrid', 'Tigor Nrg', 'Tigor Nrg Plus', 'Tigor Xm', 'Tigor Xz', 'Tigor Xz Plus', 'Tigor Xt', 'Xcuvx', 'Xcuvx Plus', 'Xm', 'Xm Premium', 'Xm Premium Plus', 'Xt', 'Xta', 'Xtb', 'Xz', 'Xz Plus', 'Xzl', 'Xzl Plus', 'Xzm', 'Xzm Plus'],
+
+  // Other Global Brands
+  Ausini: ['Model Car'],
+  Baic: ['X25', 'X35', 'X65'],
+  Beiqi: ['Bj20', 'Bj40', 'Bj80'],
+  Chana: ['Benni', 'Alsvin'],
+  Changan: ['Cs15', 'Cs35', 'Cs55', 'Cs75', 'Eado', 'Raize'],
+  Foton: ['Tunland', 'Toplander', 'Gratour', 'Auman'],
+  GAC: ['Aion', 'Aion S', 'Aion V', 'Aion Y'],
+  Haval: ['H2', 'H3', 'H5', 'H6', 'H7', 'H8', 'H9', 'M4', 'M6', 'M8', 'F7', 'F7x', 'F5'],
+  Jmc: ['Vigus', 'Vigus Ex', 'Vigus Suv'],
+  Kingstar: ['Road Star'],
+  MG: ['EV', 'MG3', 'MG5', 'MG6', 'Mg550', 'Mgs', 'Zs', 'Zs Ev', 'Zs Pure'],
+  Roewe: ['350', '550', '750', 'Ei5'],
+  Sunseeker: ['Model'],
+  Xpeng: ['G3', 'P7', 'P8'],
+  Zotye: ['T600', 'Z500', 'Z360'],
+};
+
+export const POPULAR_MAKES = [
+  'Toyota',
+  'Mercedes-Benz',
+  'BMW',
+  'Lexus',
+  'Honda',
+  'Ford',
+  'Nissan',
+  'Volkswagen',
+  'Hyundai',
+  'Kia',
+  'Land Rover',
+  'Audi',
+] as const;
+
+// Preserve established display names and existing listings while adding the global catalog.
+export const BRAND_MODELS: Record<string, string[]> = { ...EXISTING_BRAND_MODELS };
+for (const [make, models] of Object.entries(globalCatalog)) {
+  const displayMake = Object.keys(BRAND_MODELS).find(name => name.toLowerCase() === make.toLowerCase()) ?? make;
+  const names = new Map<string, string>();
+  for (const model of [...(BRAND_MODELS[displayMake] ?? []), ...models]) {
+    if (!names.has(model.toLowerCase())) names.set(model.toLowerCase(), model);
+  }
+  BRAND_MODELS[displayMake] = [...names.values()].sort((a, b) => a.localeCompare(b));
+}

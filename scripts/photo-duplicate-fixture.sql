@@ -1,0 +1,20 @@
+-- TEST ONLY: run in a fresh disposable PostgreSQL database, never production.
+create role anon; create role authenticated; create role service_role bypassrls; create role authenticator;
+grant anon,authenticated,service_role to authenticator;
+create schema auth;
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+create function auth.role() returns text language sql stable as $$ select auth.jwt()->>'role' $$;
+create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt()->>'sub')::uuid $$;
+grant usage on schema auth,public to anon,authenticated,service_role,authenticator;
+grant execute on all functions in schema auth to public;
+create table public.profiles(id uuid primary key,phone text);
+create table public.dealers(user_id uuid unique,phone text);
+create table public.listings(id uuid primary key default gen_random_uuid(),user_id uuid not null,title text,make text,model text,year int,color text,mileage int,type text,image_urls text[],created_at timestamptz not null default now(),updated_at timestamptz default now());
+alter table public.listings enable row level security;
+create policy listings_read on public.listings for select using(true);
+create policy listings_insert on public.listings for insert to authenticated with check(user_id=auth.uid());
+create policy listings_update on public.listings for update to authenticated using(user_id=auth.uid());
+create policy listings_delete on public.listings for delete to authenticated using(user_id=auth.uid());
+grant select on public.listings to anon;
+grant all on public.listings to authenticated,service_role;
+grant select on public.profiles,public.dealers to service_role;
